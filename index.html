@@ -73,8 +73,9 @@ svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;st
 <div id="demo" hidden>Vista previa: lo que cambies aquí solo lo ves tú</div>
 
 <style>
-#tabs{flex:none;display:grid;grid-template-columns:1.1fr repeat(5,1fr) 1.1fr 1.1fr;background:var(--ash);padding:0 6px}
-#tabs button{height:58px;color:var(--pale);font-size:13px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0 0 12px 12px;position:relative}
+#tabs{flex:none;display:flex;overflow-x:auto;scrollbar-width:none;background:var(--ash);padding:0 6px}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 42px;height:58px;color:var(--pale);font-size:13px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0 0 12px 12px;position:relative}
 #tabs .num{font-size:18px}
 #tabs svg{width:21px;height:21px}
 #tabs [aria-selected=true]{background:var(--red);color:#fff}
@@ -212,11 +213,14 @@ const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c
 const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const DAYS=[
  {id:'ideas',tab:'Ideas',ic:'idea',h:'Ideas sueltas',p:'Lo que aún no tiene día',s:'b',e:['Suelta aquí lo que se te ocurra','Un sitio, un restaurante, una playa. Ya le pondremos día.']},
+ {id:'2026-12-28',wd:'lun',n:28,h:'Lunes 28',p:'Solo tú',s:'a',e:['Un día para ti','Escribe abajo lo que quieras hacer.']},
  {id:'2026-12-29',wd:'mar',n:29,h:'Martes 29',p:'Llegada',s:'a',e:['Día por llenar','Escribe abajo el primer plan.']},
  {id:'2026-12-30',wd:'mié',n:30,h:'Miércoles 30',p:'Con coche',s:'b',e:['Día por llenar','Escribe abajo el primer plan.']},
  {id:'2026-12-31',wd:'jue',n:31,h:'Jueves 31',p:'Nochevieja',s:'c',e:['¿Quién lleva las uvas?','Escribe abajo el primer plan.']},
  {id:'2027-01-01',wd:'vie',n:1,h:'Viernes 1',p:'Año Nuevo',s:'d',e:['Nada antes de las doce','O sí. Escribe abajo el primer plan.']},
  {id:'2027-01-02',wd:'sáb',n:2,h:'Sábado 2',p:'Vuelta',s:'e',e:['Día por llenar','Escribe abajo el primer plan.']},
+ {id:'2027-01-03',wd:'dom',n:3,h:'Domingo 3',p:'Solo tú',s:'b',e:['Un día para ti','Escribe abajo lo que quieras hacer.']},
+ {id:'2027-01-04',wd:'lun',n:4,h:'Lunes 4',p:'Solo tú',s:'e',e:['Un día para ti','Escribe abajo lo que quieras hacer.']},
  {id:'cerca',tab:'Cerca',ic:'pin',h:'Cerca del hotel',p:'A pie, para cualquier día',s:'b',e:['Sitios a un paseo','Restaurantes, playas o parques a los que se llega andando.']},
  {id:'info',tab:'Info',ic:'nota',h:'Info fija',p:'Hotel, vuelos, teléfonos',s:'b',e:['Lo que siempre acabáis preguntando','Dirección del hotel, horarios de vuelo, teléfonos.']}];
 const KINDS={plan:['Plan','#d63a1e'],comer:['Comer','#9b5a00'],visita:['Visita','#17694a'],transporte:['Transporte','#1f5f8b'],nota:['Nota','#6b5e60']};
@@ -293,6 +297,9 @@ const cols=[...document.querySelectorAll('.col')], tabs=[...$('tabs').children];
 const list=d=>Object.entries(cards).filter(([i,c])=>i[0]!=='_'&&c&&c.t&&day(c.d).id===d).map(([id,c])=>({id,...c})).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99')||(a.at||0)-(b.at||0));
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}}, safe=u=>/^https?:\/\//i.test(u||'')&&host(u);
 const isMap=u=>/maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.apple/.test(u);
+const mia=d=>{const o=((cards._solo||{}).x||{})[d.id];return !/^(2026-12-28|2027-01-0[34])$/.test(d.id)||!!(me&&o===slug(me))};
+let visK='';
+function vis(){const k=DAYS.map(d=>mia(d)?1:0).join('');if(k===visK)return;visK=k;DAYS.forEach((d,i)=>{cols[i].hidden=tabs[i].hidden=k[i]==='0'});if(cur){if(!mia(day(cur)))cur='2026-12-29';go(cur,false);mark(cur)}sub()}
 const last={};
 function cardHTML(c){
  const k=KINDS[c.k]||KINDS.plan, v=van(c.v), mine=!!(me&&c.v&&c.v[slug(me)]);
@@ -300,6 +307,7 @@ function cardHTML(c){
   +(safe(c.l)?`<a target="_blank" rel="noopener" href="${esc(c.l)}">${ico(isMap(c.l)?'pin':'link')}<span>${isMap(c.l)?'Ver en el mapa':esc(host(c.l))}</span></a>`:'');
  return `<article class="card" draggable="true" data-id="${esc(c.id)}">${c.f?`<img class="ph" data-f="${esc(c.f)}" alt="Foto de ${esc(c.t)}"${photos[c.f]?` src="${esc(photos[c.f])}"`:''}>`:''}<div class="m" role="button" tabindex="0" data-ed="${esc(c.id)}"><span class="hd"><span class="kd" style="background:${k[1]}">${ico(KINDS[c.k]?c.k:'plan')}</span>${c.h?`<span class="num">${esc(c.h)}</span>`:`<span>${k[0]}</span>`}</span><span class="t">${esc(c.t)}</span>${c.n?`<span class="n">${esc(c.n)}</span>`:''}</div>${lk?`<div class="lk">${lk}</div>`:''}<div class="ft"><span class="w">${esc(v||'Lo pone '+(c.by||'alguien'))}</span>${c.d==='info'?'':`<button class="go" data-go="${esc(c.id)}" aria-pressed="${mine}"><span>${mine?'Voy':'Me apunto'}</span></button>`}</div></article>`}
 function draw(){
+ vis();
  DAYS.forEach((d,i)=>{const l=list(d.id),tm=l.filter(c=>c.h),no=l.filter(c=>!c.h);
   const h=l.length?tm.map(cardHTML).join('')+(d.n&&tm.length&&no.length?'<p class="sep">Sin hora</p>':'')+no.map(cardHTML).join(''):`<div class="empty"><strong>${d.e[0]}</strong>${d.e[1]}</div>`;
   if(last[d.id]!==h){last[d.id]=h;const box=cols[i].querySelector('.ls'),old=new Set([...box.querySelectorAll('.card')].map(x=>x.dataset.id));box.innerHTML=h;
@@ -313,7 +321,7 @@ function draw(){
  });
 }
 function sub(){
- const t=today(),a=new Date(2026,11,29),n=Math.round((a-new Date(new Date().setHours(0,0,0,0)))/864e5),i=DAYS.findIndex(d=>d.id===t);
+ const t=today(),a=mia(day('2026-12-28'))?new Date(2026,11,28):new Date(2026,11,29),n=Math.round((a-new Date(new Date().setHours(0,0,0,0)))/864e5),i=DAYS.findIndex(d=>d.id===t);
  $('sub').textContent=!online?'Sin conexión: se guardará al volver la cobertura':n>1?`Faltan ${n} días`:n===1?'Mañana nos vamos':i>0?'Hoy es '+DAYS[i].h.toLowerCase():'Del 29 al 2';
 }
 function go(id,smooth=true){
@@ -321,6 +329,7 @@ function go(id,smooth=true){
  const c=cols[i];$('board').scrollTo({left:c.offsetLeft-$('board').offsetLeft,behavior:smooth?'smooth':'instant'});
 }
 function mark(id){cur=id;const d=day(id);tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.d===id));cols.forEach(c=>c.classList.toggle('on',c.dataset.d===id));$('top').dataset.s=d.s;
+ tabs.find(t=>t.dataset.d===id)?.scrollIntoView({block:'nearest',inline:'center'});
  $('q').placeholder=d.n?`Añadir al ${d.wd} ${d.n}…`:d.id==='info'?'Añadir info…':d.id==='cerca'?'Añadir un sitio…':'Añadir una idea…'}
 let toT;function toast(m,lab,fn){const t=$('toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:m}));if(lab){const b=Object.assign(document.createElement('button'),{textContent:lab,onclick:()=>{t.hidden=true;fn()}});t.append(b)}t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,lab?7000:3000)}
 
@@ -355,7 +364,7 @@ $('fk').innerHTML=Object.entries(KINDS).map(([k,v])=>`<label><input type="radio"
 const F=$('ed').querySelector('form');
 function edit(id,seed){
  const c=id?cards[id]:{d:cur,k:'plan',...seed};if(!c)return;E={id,was:{...c},f:c.f||'',nf:null};
- $('edt').textContent=id?'Editar':'Añadir';$('ft').value=c.t||'';$('fh').value=c.h||'';$('fp').value=c.p||'';$('fn').value=c.n||'';$('fl').value=c.l||'';F.elements.d.value=day(c.d).id;F.elements.k.value=KINDS[c.k]?c.k:'plan';$('frm').hidden=!id;{const g={...people(),...(c.v||{})};$('fvb').hidden=!Object.keys(g).length;$('fv').innerHTML=Object.entries(g).map(([i,n])=>`<label><input type="checkbox" value="${esc(i)}" data-n="${esc(n)}"${c.v&&c.v[i]?' checked':''}><span>${esc(n)}</span></label>`).join('')}ph();$('ed').showModal();if(!id)$('ft').focus();else document.activeElement.blur()}
+ $('edt').textContent=id?'Editar':'Añadir';$('ft').value=c.t||'';$('fh').value=c.h||'';$('fp').value=c.p||'';$('fn').value=c.n||'';$('fl').value=c.l||'';$('fd').querySelectorAll('label').forEach((l,i)=>l.hidden=!mia(DAYS[i])&&DAYS[i].id!==c.d);F.elements.d.value=day(c.d).id;F.elements.k.value=KINDS[c.k]?c.k:'plan';$('frm').hidden=!id;{const g={...people(),...(c.v||{})};$('fvb').hidden=!Object.keys(g).length;$('fv').innerHTML=Object.entries(g).map(([i,n])=>`<label><input type="checkbox" value="${esc(i)}" data-n="${esc(n)}"${c.v&&c.v[i]?' checked':''}><span>${esc(n)}</span></label>`).join('')}ph();$('ed').showModal();if(!id)$('ft').focus();else document.activeElement.blur()}
 async function ph(){const b=$('fph'),s=E.nf||(E.f?await photo(E.f):'');
  b.innerHTML=(s?`<img alt="Foto de la tarjeta" src="${esc(s)}">`:'')+`<label class="pk">${s?'Cambiar foto':'Poner una foto'}<input type="file" id="fff" accept="image/*"></label>${s?'<button type="button" id="fnf">Quitar</button>':''}`;
  $('fff').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{E.nf=await shrink(f);ph()}catch{toast('Esa foto no se puede abrir')}};
@@ -384,7 +393,7 @@ $('board').addEventListener('click',e=>{
 $('board').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.ed){e.preventDefault();edit(e.target.dataset.ed)}});
 $('zoom').onclick=()=>$('zoom').close();
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.d)};
-let sT;$('board').addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{if(innerWidth<900){const i=Math.round($('board').scrollLeft/$('board').clientWidth);if(DAYS[i]&&DAYS[i].id!==cur)mark(DAYS[i].id)}},80)},{passive:true});
+let sT;$('board').addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{if(innerWidth<900){const c=cols.filter(x=>!x.hidden)[Math.round($('board').scrollLeft/$('board').clientWidth)];if(c&&c.dataset.d!==cur)mark(c.dataset.d)}},80)},{passive:true});
 addEventListener('resize',()=>{if(innerWidth<900)go(cur,false)});
 /* arrastrar entre días en el ordenador */
 let dg;$('board').addEventListener('dragstart',e=>{const c=e.target.closest?.('.card');if(!c)return;dg=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',cards[dg]?.t||'')});
@@ -402,7 +411,7 @@ $('bshare').onclick=()=>DEMO?toast('En la versión real, esto comparte el enlace
 
 /* ---------- tiempo (Open-Meteo) ---------- */
 async function meteo(){try{
- const r=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=28.96&longitude=-13.65&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,sunset&timezone=Atlantic%2FCanary&start_date=2026-12-29&end_date=2027-01-02')).json(),d=r.daily;
+ const r=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=28.96&longitude=-13.65&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,sunset&timezone=Atlantic%2FCanary&start_date=2026-12-28&end_date=2027-01-04')).json(),d=r.daily;
  d.time.forEach((t,i)=>{const w=d.weather_code[i];if(d.temperature_2m_max[i]==null)return;weather[t]=`${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°, ${w<2?'sol':w<3?'nubes y claros':w<4?'nublado':w<50?'niebla':w<95?'lluvia':'tormenta'}, viento ${Math.round(d.wind_speed_10m_max[i])} km/h`});draw()}catch{}}
 
 /* ---------- arranque ---------- */
@@ -411,7 +420,7 @@ async function meteo(){try{
 const SEED=(window.VIAJE||{}).seed||{}, SV=(window.VIAJE||{}).v||'0';
 async function start(){
  if(/iPhone|iPad/.test(navigator.userAgent))$('mani')?.remove(); // en iPhone el icono guarda así el enlace completo
- face();sub();const t=today();mark(day(t).n?t:DAYS[1].id);go(cur,false);
+ face();sub();const t=today();mark(day(t).n&&mia(day(t))?t:'2026-12-29');go(cur,false);
  if(DEMO){$('demo').hidden=false;cards=await kget('cards')||{};if(ls.get('sv')!==SV){for(const k in cards)if(k.startsWith('ej')||k.startsWith('s-'))delete cards[k];Object.assign(cards,structuredClone(SEED));ls.set('sv',SV);persist()}draw()}
  else{
   if(!key){$('gate').hidden=false;return}
@@ -420,6 +429,7 @@ async function start(){
   ls.set('key',key);if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#k-'+key);
   stream();flush();
  }
+ if(cur==='2026-12-29'&&mia(day('2026-12-28'))&&t<'2026-12-29')go('2026-12-28',false);
  meteo();
  const p=new URLSearchParams(location.search);
  if(p.has('shared')){ // llega algo compartido desde WhatsApp u otra app
