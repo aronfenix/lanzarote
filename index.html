@@ -73,7 +73,7 @@ svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;st
 <div id="demo" hidden>Vista previa: lo que cambies aquí solo lo ves tú</div>
 
 <style>
-#tabs{flex:none;display:grid;grid-template-columns:1.15fr repeat(5,1fr) 1.15fr;background:var(--ash);padding:0 6px}
+#tabs{flex:none;display:grid;grid-template-columns:1.1fr repeat(5,1fr) 1.1fr 1.1fr;background:var(--ash);padding:0 6px}
 #tabs button{height:58px;color:var(--pale);font-size:13px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0 0 12px 12px;position:relative}
 #tabs .num{font-size:18px}
 #tabs svg{width:21px;height:21px}
@@ -217,6 +217,7 @@ const DAYS=[
  {id:'2026-12-31',wd:'jue',n:31,h:'Jueves 31',p:'Nochevieja',s:'c',e:['¿Quién lleva las uvas?','Escribe abajo el primer plan.']},
  {id:'2027-01-01',wd:'vie',n:1,h:'Viernes 1',p:'Año Nuevo',s:'d',e:['Nada antes de las doce','O sí. Escribe abajo el primer plan.']},
  {id:'2027-01-02',wd:'sáb',n:2,h:'Sábado 2',p:'Vuelta',s:'e',e:['Día por llenar','Escribe abajo el primer plan.']},
+ {id:'cerca',tab:'Cerca',ic:'pin',h:'Cerca del hotel',p:'A pie, para cualquier día',s:'b',e:['Sitios a un paseo','Restaurantes, playas o parques a los que se llega andando.']},
  {id:'info',tab:'Info',ic:'nota',h:'Info fija',p:'Hotel, vuelos, teléfonos',s:'b',e:['Lo que siempre acabáis preguntando','Dirección del hotel, horarios de vuelo, teléfonos.']}];
 const KINDS={plan:['Plan','#d63a1e'],comer:['Comer','#9b5a00'],visita:['Visita','#17694a'],transporte:['Transporte','#1f5f8b'],nota:['Nota','#6b5e60']};
 const day=id=>DAYS.find(d=>d.id===id)||DAYS[0];
@@ -320,7 +321,7 @@ function go(id,smooth=true){
  const c=cols[i];$('board').scrollTo({left:c.offsetLeft-$('board').offsetLeft,behavior:smooth?'smooth':'instant'});
 }
 function mark(id){cur=id;const d=day(id);tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.d===id));cols.forEach(c=>c.classList.toggle('on',c.dataset.d===id));$('top').dataset.s=d.s;
- $('q').placeholder=d.n?`Añadir al ${d.wd} ${d.n}…`:d.id==='info'?'Añadir info…':'Añadir una idea…'}
+ $('q').placeholder=d.n?`Añadir al ${d.wd} ${d.n}…`:d.id==='info'?'Añadir info…':d.id==='cerca'?'Añadir un sitio…':'Añadir una idea…'}
 let toT;function toast(m,lab,fn){const t=$('toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:m}));if(lab){const b=Object.assign(document.createElement('button'),{textContent:lab,onclick:()=>{t.hidden=true;fn()}});t.append(b)}t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,lab?7000:3000)}
 
 /* ---------- acciones ---------- */
